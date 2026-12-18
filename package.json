@@ -1,0 +1,71 @@
+{
+  "name": "ministry-of-skills",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "vite dev --port 3000",
+    "generate-routes": "vite build",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@clerk/tanstack-react-start": "^1.4.21",
+    "@fly/sprites": "^0.3.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@tailwindcss/vite": "^4.1.18",
+    "@tanstack/ai": "1.15.0",
+    "@tanstack/ai-anthropic": "1.4.1",
+    "@tanstack/ai-client": "1.6.0",
+    "@tanstack/ai-gemini": "1.7.0",
+    "@tanstack/ai-ollama": "1.2.1",
+    "@tanstack/ai-openai": "1.5.0",
+    "@tanstack/ai-openrouter": "^1.4.0",
+    "@tanstack/ai-react": "1.5.0",
+    "@tanstack/react-devtools": "0.10.17",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-router-devtools": "1.167.5",
+    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-store": "0.11.4",
+    "@tanstack/store": "0.11.3",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "@xyflow/react": "^13.1.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "highlight.js": "^11.11.1",
+    "inngest": "^4.28.0",
+    "lucide-react": "^0.577.0",
+    "nitro": "3.0.260610-beta",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "3.8.0",
+    "shadcn": "^4.24.1",
+    "streamdown": "^2.3.0",
+    "tailwindcss": "^4.1.18",
+    "tw-animate-css": "^1.5.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@tanstack/devtools-event-client": "0.5.2",
+    "@tanstack/devtools-vite": "0.8.8",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "lightningcss",
+      "@google/genai",
+      "protobufjs"
+    ]
+  }
+}
