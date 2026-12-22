@@ -1,14 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { getRunStatus } from '../../../server/runStore'
+
 /**
- * Phase 0 stub (PLAN.md Milestone 0.1): answers `{ status: "idle" }` for every
- * run id. Phase 3/4 replace it with the real run log; Phase 6 polls it every
- * second. See docs/CONTRACTS.md §5.
+ * Live run status polled by the run page, backed by the in-memory run store
+ * that the Inngest functions update.
  */
 export const Route = createFileRoute('/api/status/$runId')({
   server: {
     handlers: {
-      GET: () => Response.json({ status: 'idle' }),
+      GET: ({ params }) => Response.json(getRunStatus(params.runId)),
     },
   },
 })

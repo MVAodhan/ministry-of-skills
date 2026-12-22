@@ -5,7 +5,7 @@ import { inngest } from '../../inngest/client'
 import { functions } from '../../inngest/functions'
 
 /**
- * Inngest serve endpoint (PLAN.md Milestone 0.1).
+ * Inngest serve endpoint.
  *
  * - `GET`  introspection — 200 in dev mode; in cloud mode it requires a valid
  *   `x-inngest-signature`, so an unsigned GET answers 401 by design.

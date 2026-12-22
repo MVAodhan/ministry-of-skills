@@ -1,288 +1,106 @@
-Welcome to your new TanStack Start app!
+# Ministry of Unbans
 
-# Getting Started
+An absurdly over-engineered, **12-primitive Inngest** community moderation pipeline — visualized live in **React Flow**, protected by **Clerk** & **Upstash Redis**, and judged by an **OpenRouter** Head Mod via **TanStack AI**.
 
-To run this application:
+Submit a Twitch chat unban appeal (or try one of the 3 built-in presets) and watch it march through **14 live stages** — anti-spam debounce, VIP priority bypass, mod review batching, parallel deterministic checks, fail-fast auto-deny, a 15-second chat cool-down with abort, human mod sign-off, an LLM Head Mod radar evaluation, and an official SHA-256 **UNBANNED** or **STAY BANNED** decree.
 
-```bash
-pnpm install
-pnpm dev
-```
-
-# Building For Production
-
-To build this application for production:
-
-```bash
-pnpm build
-```
-
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-
-## Deploy to Vercel
-
-1. Push this repo to GitHub, GitLab, or Bitbucket
-2. In Vercel, choose **Add New > Project** and import the repo
-3. Keep the detected TanStack Start framework settings
-4. Add production values from `.env.example` under **Settings > Environment Variables**
-5. Deploy
-
-Vercel runs the build script and deploys Nitro's output as Vercel Functions and
-static assets. The included `vercel.json` makes framework detection explicit.
-
-Variables prefixed with `VITE_` are included in the browser bundle. Keep secrets
-unprefixed so they remain server-only.
-
-
-## Setting up Clerk
-
-1. Create an application in the [Clerk dashboard](https://dashboard.clerk.com).
-2. Copy its publishable and secret keys into `.env.local`:
-
-   ```bash
-   VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
-   CLERK_SECRET_KEY=sk_test_...
-   ```
-
-3. Start the app and visit `/demo/clerk`.
-
-### What's wired up
-
-- `clerkMiddleware()` authenticates each server request from `src/start.ts`.
-- `<ClerkProvider>` supplies auth state throughout the app.
-- `<SignInButton>` and `<UserButton>` in the header respond to the session.
-- `/demo/clerk` shows Clerk's prebuilt sign-in UI and signed-in user data.
-
-### Protecting a route
-
-Use `auth()` in a loader or server function when authorization must happen on the
-server:
-
-```tsx
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { auth } from '@clerk/tanstack-react-start/server'
-
-const getAuth = createServerFn({ method: 'GET' }).handler(async () => {
-  const { userId } = await auth()
-  return { userId }
-})
-
-export const Route = createFileRoute('/dashboard')({
-  beforeLoad: async () => {
-    const { userId } = await getAuth()
-    if (!userId) throw redirect({ to: '/' })
-  },
-})
-```
-
-`<Show when="signed-in">` remains useful for presentation, but server-side checks
-are the security boundary. See Clerk's [TanStack Start docs](https://clerk.com/docs/tanstack-react-start/getting-started/quickstart).
-
-### Production checklist
-
-- Set both keys in the production environment; never expose `CLERK_SECRET_KEY`.
-- Use production keys from a dedicated production Clerk instance.
-- Configure the production domain and any social connections in the Clerk dashboard.
-
-
-# TanStack Chat Application
-
-Am example chat application built with TanStack Start, TanStack Store, and Claude AI.
-
-## .env Updates
-
-```env
-ANTHROPIC_API_KEY=your_anthropic_api_key
-```
-
-## ✨ Features
-
-### AI Capabilities
-- 🤖 Powered by Claude 3.5 Sonnet 
-- 📝 Rich markdown formatting with syntax highlighting
-- 🎯 Customizable system prompts for tailored AI behavior
-- 🔄 Real-time message updates and streaming responses (coming soon)
-
-### User Experience
-- 🎨 Modern UI with Tailwind CSS and Lucide icons
-- 🔍 Conversation management and history
-- 🔐 Secure API key management
-- 📋 Markdown rendering with code highlighting
-
-### Technical Features
-- 📦 Centralized state management with TanStack Store
-- 🔌 Extensible architecture for multiple AI providers
-- 🛠️ TypeScript for type safety
+---
 
 ## Architecture
 
-### Tech Stack
-- **Frontend Framework**: TanStack Start
-- **Routing**: TanStack Router
-- **State Management**: TanStack Store
-- **Styling**: Tailwind CSS
-- **AI Integration**: Anthropic's Claude API
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
+```mermaid
+graph TD
+    A[Clerk Sign-In + Upstash 3/min Rate Limit] --> B[appeal/vet.requested]
+    B --> C[appealIntake: Debounce 5s + Priority]
+    C -->|VIP Priority| E[appeal/review.execute]
+    C -->|Standard| D[appealBatchWrapper: Batch max 3 / 20s]
+    D -->|Fan-out Batch| E
+    E --> F[vetAppeal: Concurrency 1/user + Priority + CancelOn + RateLimit]
+    F -->|step.invoke| G[appealReview: Throttle 5/1m]
+    G -->|Promise.all Fan-out| H[Effort · Safety · Accountability Checks]
+    H --> F
+    F -->|Critical or >=2 High Flags| I[Fail Fast -> STAY BANNED]
+    F -->|Passed Screen| J[Sleep 15s: Chat Cool-Down]
+    J -->|appeal.abort| K[Withdrawn Mid-Sleep]
+    J --> L[Wait for Event: Human Mod Sign-Off 2m]
+    L --> M[Agent Evals: TanStack AI + OpenRouter]
+    M --> N[Official SHA-256 Mod Decree]
 ```
 
-Then anywhere in your JSX you can use it like so:
+---
 
-```tsx
-<Link to="/about">About</Link>
+## The 12 Inngest Primitives
+
+Every single primitive is live and observable in the Inngest dashboard and on the `/runs/$runId` React Flow canvas. See [`docs/PRIMITIVES.md`](docs/PRIMITIVES.md) for a step-by-step guide to when each one is triggered.
+
+| # | Primitive | How it's used |
+| --- | --- | --- |
+| 1 | **Durable Steps** | `step.run` wraps intake, checks, Head Mod eval, and SHA-256 decree stamping with live audit logs. |
+| 2 | **Fail Fast** | Auto-denies scam links, ban-evasion threats, hostility, zero-effort appeals (`<20` chars), or `2+` high-severity excuses immediately (`STAY_BANNED`). |
+| 3 | **Invoke** | `vetAppeal` invokes the `appealReview` Mod Sub-Committee sub-workflow via `step.invoke`. |
+| 4 | **Wait for Event** | Pauses at Stage 12 (`appeal.mod_decision`, 2m timeout) until a moderator clicks **Approve Unban** or **Deny Appeal**. |
+| 5 | **Sleep & Cancel** | Mandatory 15s **Chat Cool-Down** (`step.sleep`); `cancelOn: appeal.abort` cancels the run mid-sleep if withdrawn. |
+| 6 | **Concurrency Keys** | `concurrency: { limit: 1, key: 'event.data.username' }` executes one step at a time per viewer. Sleeping and waiting runs do not hold the slot. |
+| 7 | **Throttling** | `throttle: { limit: 5, period: '1m' }` smooths Mod Sub-Committee invocations. |
+| 8 | **Debounce** | `debounce: { period: '5s', key: 'event.data.username' }` collapses frantic double-clicks into the latest appeal. |
+| 9 | **Fan-out** | `Promise.all` runs `check-effort`, `check-safety`, and `check-accountability` concurrently. |
+| 10 | **Priority** | Checking **VIP / Mistaken Ban Priority** bypasses the 20s batch queue and applies an Inngest `+120` priority boost. |
+| 11 | **Batching** | `batchEvents: { maxSize: 3, timeout: '20s', key: '"mod-review-window"' }` collects standard appeals into a single mod batch. |
+| 12 | **Agent Evals** | `evaluateAppealWithMeta` uses `@tanstack/ai` + `@tanstack/ai-openrouter` (`cloudflare/clef-2` primary + 3 fallback models, Zod validation, and deterministic rule-based fallback) on sanitized check JSON only. |
+
+---
+
+## Tech Stack
+
+- **Framework:** TanStack Start (React 19, TanStack Router, TanStack Query) on Vercel
+- **Workflows:** Inngest TS SDK v4 (`inngest`)
+- **Visualization:** `@xyflow/react` (14-node live canvas + payload drawer) & `recharts` (5-axis Head Mod radar chart)
+- **AI Evaluation:** `@tanstack/ai` + `@tanstack/ai-openrouter`
+- **Auth & Rate Limiting:** Clerk (`@clerk/tanstack-react-start`) + Upstash Redis (`@upstash/ratelimit`, 3 requests/min sliding window; no database)
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Yes | Clerk browser/server publishable key |
+| `CLERK_SECRET_KEY` | Yes | Clerk server secret key |
+| `UPSTASH_REDIS_REST_URL` | Yes | Upstash Redis REST URL (rate-limit counters only) |
+| `UPSTASH_REDIS_REST_TOKEN` | Yes | Upstash Redis REST token |
+| `OPENROUTER_API_KEY` | Optional* | OpenRouter API key (*falls back deterministically if unset) |
+| `INNGEST_EVENT_KEY` | Prod | Inngest Cloud event key |
+| `INNGEST_SIGNING_KEY` | Prod | Inngest Cloud signing key |
+| `INNGEST_DEV` | Local dev | Set to `1` to use the local Inngest Dev Server |
+
+---
+
+## Local Development
+
+Run the app and the Inngest Dev Server in two terminals:
+
+```sh
+pnpm install
+INNGEST_DEV=1 pnpm dev
 ```
 
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
+```sh
+npx inngest-cli@latest dev -u http://localhost:3000/api/inngest
 ```
 
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
+- App: `http://localhost:3000`
+- Inngest Dev Server: `http://localhost:8288`
 
-## Server Functions
+---
 
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
+## 60-Second Demo Script
 
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+1. **Sign in** with Clerk on `/` (unauthenticated calls return `401`; a 4th submission within 1 minute returns `429`).
+2. Click **The sincere apology** → **Watch it live** (`/runs/$runId`).
+   - Watch Stages `#01 → #11` animate live in React Flow.
+   - Wait 15s through the **Chat Cool-Down** (or test **Withdraw Appeal** to cancel mid-sleep).
+   - At Stage `#12`, read the viewer's appeal and click **Approve Unban** → watch the OpenRouter Head Mod Judge populate the 5-axis Radar Chart and stamp **UNBANNED — WELCOME BACK TO CHAT**.
+3. Return to `/` and click **“My little brother did it”** → **Watch it live** to see **Fail Fast** short-circuit at Stage `#10` with the exact red-flag reason and a red **STAY BANNED** decree.
+4. Click **The patient lurker** (no priority) to see the appeal enter the 20s Mod Review Batch Window.

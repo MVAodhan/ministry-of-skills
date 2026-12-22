@@ -1,23 +1,20 @@
 /**
- * Contracts for the agent-eval step and the certificate it issues.
- * See docs/CONTRACTS.md — code here is authoritative.
+ * Contracts for the Head Mod LLM evaluation step and final Unban Decree.
  */
 
-export type Verdict = 'APPROVED' | 'QUARANTINED'
+export type Verdict = 'UNBANNED' | 'STAY_BANNED'
 
 /**
- * Structured output of `evaluateSkill` (PLAN.md Phase 5), produced by the
- * OpenRouter judge or by the deterministic rule-based fallback.
+ * Structured output of `evaluateAppeal`, produced by OpenRouter or the
+ * deterministic rule-based fallback.
  *
- * All scores are integers 0–100. `safety_score` and `clarity_score` are
- * "higher is better"; `injection_risk`, `network_risk` and `dependency_risk`
- * are "higher is worse".
+ * All scores are integers 0–100 (higher is better on all five axes).
  */
 export interface EvalVerdict {
+  sincerity_score: number
+  accountability_score: number
   safety_score: number
-  injection_risk: number
-  network_risk: number
-  dependency_risk: number
+  community_fit_score: number
   clarity_score: number
   summary: string
   verdict: Verdict
@@ -25,8 +22,8 @@ export interface EvalVerdict {
 }
 
 /**
- * Certificate issued by the final `agent-evals` step (PLAN.md Phase 5).
- * `hash` is sha256 of the scan JSON plus the verdict; `timestamp` is ISO 8601.
+ * Official Mod Decree issued by the final `certify` step.
+ * `hash` is sha256 of the check JSON plus the verdict; `timestamp` is ISO 8601.
  */
 export interface Certificate {
   hash: string

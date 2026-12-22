@@ -1,6 +1,6 @@
 {
   "bundler": "vite",
-  "projectName": "ministry-of-skills",
+  "projectName": "ministry-of-unbans",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "pnpm",

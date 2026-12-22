@@ -25,7 +25,7 @@ export const Route = createRootRouteWithContext<{
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'Ministry of Unbans — 12-Primitive Mod Pipeline',
       },
     ],
     links: [

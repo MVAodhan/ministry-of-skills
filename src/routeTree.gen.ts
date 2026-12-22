@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiInngestRouteImport } from './routes/api/inngest'
+import { Route as RunsRunIdRouteImport } from './routes/runs/$runId'
 import { Route as ApiStatusRunIdRouteImport } from './routes/api/status/$runId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const ApiInngestRoute = ApiInngestRouteImport.update({
   path: '/api/inngest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RunsRunIdRoute = RunsRunIdRouteImport.update({
+  id: '/runs/$runId',
+  path: '/runs/$runId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStatusRunIdRoute = ApiStatusRunIdRouteImport.update({
   id: '/api/status/$runId',
   path: '/api/status/$runId',
@@ -32,30 +38,34 @@ const ApiStatusRunIdRoute = ApiStatusRunIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/inngest': typeof ApiInngestRoute
+  '/runs/$runId': typeof RunsRunIdRoute
   '/api/status/$runId': typeof ApiStatusRunIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/inngest': typeof ApiInngestRoute
+  '/runs/$runId': typeof RunsRunIdRoute
   '/api/status/$runId': typeof ApiStatusRunIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/inngest': typeof ApiInngestRoute
+  '/runs/$runId': typeof RunsRunIdRoute
   '/api/status/$runId': typeof ApiStatusRunIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/inngest' | '/api/status/$runId'
+  fullPaths: '/' | '/api/inngest' | '/runs/$runId' | '/api/status/$runId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/inngest' | '/api/status/$runId'
-  id: '__root__' | '/' | '/api/inngest' | '/api/status/$runId'
+  to: '/' | '/api/inngest' | '/runs/$runId' | '/api/status/$runId'
+  id: '__root__' | '/' | '/api/inngest' | '/runs/$runId' | '/api/status/$runId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiInngestRoute: typeof ApiInngestRoute
+  RunsRunIdRoute: typeof RunsRunIdRoute
   ApiStatusRunIdRoute: typeof ApiStatusRunIdRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInngestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/runs/$runId': {
+      id: '/runs/$runId'
+      path: '/runs/$runId'
+      fullPath: '/runs/$runId'
+      preLoaderRoute: typeof RunsRunIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/status/$runId': {
       id: '/api/status/$runId'
       path: '/api/status/$runId'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiInngestRoute: ApiInngestRoute,
+  RunsRunIdRoute: RunsRunIdRoute,
   ApiStatusRunIdRoute: ApiStatusRunIdRoute,
 }
 export const routeTree = rootRouteImport

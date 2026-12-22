@@ -8,4 +8,4 @@ import { Inngest } from 'inngest'
  * by the SDK. For local development against the Inngest Dev Server set
  * `INNGEST_DEV=1` (no keys required) and run `npx inngest-cli@latest dev`.
  */
-export const inngest = new Inngest({ id: 'ministry-of-skills' })
+export const inngest = new Inngest({ id: 'ministry-of-unbans' })

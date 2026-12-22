@@ -1,24 +1,25 @@
-/**
- * Contracts for the vetting request and the per-node run state.
- * See docs/CONTRACTS.md — code here is authoritative.
- */
+import type { Certificate, EvalVerdict } from './eval'
+import type { AppealReviewResponse } from './scan'
 
 /**
- * Payload of the `skill/vet.requested` event (PLAN.md Phase 3.1) and the input
- * to `submitVetRequest` (PLAN.md Phase 1.1).
+ * Payload of `appeal/vet.requested` and input to `submitAppeal`.
  */
-export interface VetRequest {
+export interface AppealRequest {
   /** Client-generated id used to poll `/api/status/$runId`. */
   runId: string
-  /** Public GitHub repo URL to inspect. */
-  repoUrl: string
-  /** When true, bypass the batch queue (PLAN.md Phase 4, primitive 10). */
+  /** Twitch / community username submitting the appeal. */
+  username: string
+  /** Short description of why the user was banned. */
+  banReason: string
+  /** The viewer's unban appeal message. */
+  appealText: string
+  /** When true, bypass the 20s mod batch queue (VIP / mistaken ban). */
   priority: boolean
-  /** Clerk user id of the requester. */
+  /** Clerk user id of the logged-in requester/judge. */
   userId: string
 }
 
-/** Node state rendered on the React Flow canvas (PLAN.md Phase 6.1). */
+/** Node state rendered on the React Flow canvas. */
 export type PrimitiveStatus =
   | 'idle'
   | 'running'
@@ -27,14 +28,70 @@ export type PrimitiveStatus =
   | 'failed'
   | 'completed'
 
-/**
- * State of one of the 14 canvas nodes.
- *
- * `payload` is the step's real output/log shown in the node drawer. It must
- * never contain raw SKILL.md content (PLAN.md §0 prompt-injection rule).
- */
 export interface PrimitiveState {
   id: string
   status: PrimitiveStatus
   payload?: unknown
+  /** ISO time the stage first became active. */
+  startedAt?: string
+  /** ISO time the stage completed or failed. */
+  finishedAt?: string
+}
+
+/**
+ * Canonical IDs for the 14 React Flow canvas nodes in exact execution order.
+ */
+export const PRIMITIVE_NODE_IDS = [
+  'appeal-intake',
+  'debounce',
+  'priority',
+  'batching',
+  'concurrency-key',
+  'invoke-review',
+  'throttle',
+  'mod-committee',
+  'fan-out',
+  'fail-fast',
+  'sleep',
+  'wait-for-event',
+  'agent-evals',
+  'certificate',
+] as const
+
+export type PrimitiveNodeId = (typeof PRIMITIVE_NODE_IDS)[number]
+
+export type RunOverallStatus =
+  | 'idle'
+  | 'running'
+  | 'sleeping'
+  | 'waiting'
+  | 'failed'
+  | 'completed'
+  | 'denied'
+  | 'aborted'
+
+export interface AuditLogEntry {
+  timestamp: string
+  step: string
+  message: string
+  nodeId?: PrimitiveNodeId
+}
+
+/**
+ * Response shape of `GET /api/status/$runId`.
+ */
+export interface RunStatusResponse {
+  runId: string
+  status: RunOverallStatus
+  username?: string
+  banReason?: string
+  appealText?: string
+  failFastReason?: string
+  priority?: boolean
+  nodes: PrimitiveState[]
+  auditLog: AuditLogEntry[]
+  review?: AppealReviewResponse
+  verdict?: EvalVerdict
+  certificate?: Certificate
+  updatedAt?: string
 }
